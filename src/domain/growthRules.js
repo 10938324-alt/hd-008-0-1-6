@@ -1,5 +1,31 @@
 import { achievements, LEVEL_STEP_EXP, MAX_LEVEL } from '../data/catalog';
 
+export const DIARY_ENTRY_TYPES = {
+  REGISTER: 'register',
+  LEVEL_UP: 'level_up',
+  ACHIEVEMENT_UNLOCK: 'achievement_unlock',
+  BEST_SIGN_IN_STREAK: 'best_sign_in_streak',
+  BEST_DAILY_EXP: 'best_daily_exp',
+};
+
+export const DIARY_ENTRY_ICONS = {
+  [DIARY_ENTRY_TYPES.REGISTER]: '🎉',
+  [DIARY_ENTRY_TYPES.LEVEL_UP]: '⬆️',
+  [DIARY_ENTRY_TYPES.ACHIEVEMENT_UNLOCK]: '🏅',
+  [DIARY_ENTRY_TYPES.BEST_SIGN_IN_STREAK]: '🔥',
+  [DIARY_ENTRY_TYPES.BEST_DAILY_EXP]: '⚡',
+};
+
+export function createDiaryEntry(type, data = {}) {
+  return {
+    id: crypto.randomUUID(),
+    type,
+    timestamp: new Date().toISOString(),
+    data,
+    note: '',
+  };
+}
+
 export function getLevelFromExp(exp) {
   const safeExp = Math.max(0, Number(exp || 0));
   return Math.min(MAX_LEVEL, Math.floor(safeExp / LEVEL_STEP_EXP) + 1);

@@ -39,6 +39,13 @@
             @sign-in="signIn"
             @reset="resetAll"
           />
+          <GrowthDiary
+            :entries="currentDiaryEntries"
+            :months="availableMonths"
+            :profile="currentProfile"
+            :get-entries-by-month="getDiaryEntriesByMonth"
+            @update-note="updateDiaryNote"
+          />
           <TaskBoard :tasks="taskCards" @progress="addTaskProgress" @claim="claimTask" />
           <AchievementGallery
             :unlocked="unlockedAchievements"
@@ -67,6 +74,7 @@
 
 <script setup>
 import AchievementGallery from './components/AchievementGallery.vue';
+import GrowthDiary from './components/GrowthDiary.vue';
 import LeaderboardPanel from './components/LeaderboardPanel.vue';
 import MemberProfile from './components/MemberProfile.vue';
 import ProfileEditor from './components/ProfileEditor.vue';
@@ -86,6 +94,8 @@ const {
   activeProgress,
   todaySignedIn,
   totals,
+  currentDiaryEntries,
+  availableMonths,
   signInReward,
   updateProfile,
   registerProfile,
@@ -94,5 +104,7 @@ const {
   claimTask,
   signIn,
   resetAll,
+  updateDiaryNote,
+  getDiaryEntriesByMonth,
 } = useGrowthSystem();
 </script>
