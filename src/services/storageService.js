@@ -224,14 +224,53 @@ export function generateMockDiaryEntries(profile, baseDate) {
 
 function normalizeState(state) {
   const initialState = createInitialState();
+  const profiles = Array.isArray(state.profiles) && state.profiles.length
+    ? state.profiles.map((profile) => cleanDiaryEntries(createProfile(profile)))
+    : initialState.profiles;
   return {
     ...initialState,
     ...state,
     dailyTasks: normalizeDailyTasks(state.dailyTasks),
-    profiles: Array.isArray(state.profiles) && state.profiles.length
-      ? state.profiles.map((profile) => createProfile(profile))
-      : initialState.profiles,
+    profiles,
   };
+}
+
+function cleanDiaryEntries(profile) {
+  if (!Array.isArray(profile.diaryEntries) || profile.diaryEntries.length === 0) {
+    return profile;
+  }
+
+  const bestExpByDate = new Map();
+  const otherEntries = [];
+
+  for (const entry of profile.diaryEntries) {
+    if (entry.type !== DIARY_ENTRY_TYPES.BEST_DAILY_EXP) {
+      otherEntries.push(entry);
+      continue;
+    }
+    const entryDate = new Date(entry.timestamp);
+    const dateKey = `${entryDate.getFullYear()}-${String(entryDate.getMonth() + 1).padStart(2, '0')}-${String(entryDate.getDate()).padStart(2, '0')}`;
+    if (!bestExpByDate.has(dateKey)) {
+      bestExpByDate.set(dateKey, { ...entry });
+    } else {
+      const existing = bestExpByDate.get(dateKey);
+      const newExp = Number(entry.data?.exp || 0);
+      const oldExp = Number(existing.data?.exp || 0);
+      if (newExp >= oldExp) {
+        const preservedNote = existing.note && existing.note.trim() ? existing.note : entry.note;
+        bestExpByDate.set(dateKey, { ...entry, note: preservedNote });
+      } else if (entry.note && entry.note.trim() && !existing.note) {
+        existing.note = entry.note;
+      }
+    }
+  }
+
+  const bestExpEntries = Array.from(bestExpByDate.values());
+  profile.diaryEntries = [...otherEntries, ...bestExpEntries].sort(
+    (a, b) => new Date(b.timestamp) - new Date(a.timestamp),
+  );
+
+  return profile;
 }
 
 function normalizeDailyTasks(tasks = []) {

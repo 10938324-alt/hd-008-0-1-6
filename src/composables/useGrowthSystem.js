@@ -162,17 +162,25 @@ export function useGrowthSystem() {
     if (todayTotal > oldBestDailyExp) {
       profile.stats.bestDailyExp = todayTotal;
 
-      const todayEntryIndex = profile.diaryEntries.findIndex((entry) => {
-        if (entry.type !== DIARY_ENTRY_TYPES.BEST_DAILY_EXP) return false;
+      const todayEntries = [];
+      for (let i = profile.diaryEntries.length - 1; i >= 0; i--) {
+        const entry = profile.diaryEntries[i];
+        if (entry.type !== DIARY_ENTRY_TYPES.BEST_DAILY_EXP) continue;
         const entryDate = new Date(entry.timestamp);
         const entryDateKey = `${entryDate.getFullYear()}-${String(entryDate.getMonth() + 1).padStart(2, '0')}-${String(entryDate.getDate()).padStart(2, '0')}`;
-        return entryDateKey === todayKey;
-      });
+        if (entryDateKey === todayKey) {
+          todayEntries.unshift({ entry, index: i });
+        }
+      }
 
       let preservedNote = '';
-      if (todayEntryIndex !== -1) {
-        preservedNote = profile.diaryEntries[todayEntryIndex].note;
-        profile.diaryEntries.splice(todayEntryIndex, 1);
+      for (const { entry } of todayEntries) {
+        if (entry.note && entry.note.trim()) {
+          preservedNote = entry.note;
+        }
+      }
+      for (let i = todayEntries.length - 1; i >= 0; i--) {
+        profile.diaryEntries.splice(todayEntries[i].index, 1);
       }
 
       const newEntry = addDiaryEntry(profile, DIARY_ENTRY_TYPES.BEST_DAILY_EXP, {
